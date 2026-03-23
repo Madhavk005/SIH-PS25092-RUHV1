@@ -20,6 +20,7 @@
     "@aws-sdk/client-ses": "^3.896.0",
     "@aws-sdk/client-sns": "^3.896.0",
     "@aws-sdk/s3-request-presigner": "^3.896.0",
+    "@clerk/nextjs": "^7.0.5",
     "@coinbase/agentkit": "^0.1.2",
     "@coinbase/agentkit-langchain": "^0.1.0",
     "@coinbase/cdp-langchain": "^0.0.15",

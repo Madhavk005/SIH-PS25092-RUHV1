@@ -2,6 +2,7 @@ export interface ChatMessage {
   role: "user" | "assistant";
   content: string;
   timestamp: Date;
+  quickReplies?: { label: string; value: string }[] | null;
   metadata?: {
     technique: string;
     goal: string;
@@ -26,6 +27,7 @@ export interface ChatSession {
 export interface ApiResponse {
   message: string;
   response?: string;
+  quickReplies?: { label: string; value: string }[] | null;
   analysis?: {
     emotionalState: string;
     themes: string[];

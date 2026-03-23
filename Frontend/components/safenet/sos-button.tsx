@@ -202,7 +202,7 @@ export function SOSButton({ className, variant = "default" }: SOSButtonProps) {
         variant="ghost"
         size="sm"
         className={cn(
-          "text-red-600 hover:text-red-700 hover:bg-red-50",
+          "text-red-600 hover:text-red-700 dark:hover:text-red-600 hover:bg-red-500/10",
           "transition-colors duration-200",
           className
         )}

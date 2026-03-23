@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { register, login, logout } from "../controllers/authController";
+import { register, login, logout, forgotPassword, resetPassword } from "../controllers/authController";
 import { auth } from "../middleware/auth";
 
 const router = Router();
@@ -18,4 +18,11 @@ router.get("/me", auth, (req, res) => {
   res.json({ user: req.user });
 });
 
+// POST /auth/forgot-password
+router.post("/forgot-password", forgotPassword);
+
+// POST /auth/reset-password
+router.post("/reset-password", resetPassword);
+
 export default router;
+

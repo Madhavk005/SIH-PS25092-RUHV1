@@ -35,7 +35,7 @@ export default function Modal({ isOpen, onClose, children }: ModalProps) {
         className="fixed inset-0 bg-black/60 backdrop-blur-sm"
         onClick={onClose}
       />
-      <div className="relative z-50 bg-white dark:bg-gray-900 rounded-xl shadow-xl w-full max-w-md p-6 overflow-hidden">
+      <div className="relative z-50 bg-background rounded-xl shadow-xl w-full max-w-md p-6 overflow-hidden">
         {children}
       </div>
     </div>

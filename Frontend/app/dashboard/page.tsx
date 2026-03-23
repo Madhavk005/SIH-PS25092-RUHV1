@@ -60,7 +60,7 @@ import {
 } from "date-fns";
 
 import { ActivityLogger } from "@/components/activities/activity-logger";
-import { useSession } from "@/lib/contexts/session-context";
+import { useUser } from "@clerk/nextjs";
 import { getAllChatSessions } from "@/lib/api/chat";
 
 // Add this type definition
@@ -269,7 +269,7 @@ export default function Dashboard() {
   const [mounted, setMounted] = useState(false);
   const [currentTime, setCurrentTime] = useState(new Date());
   const router = useRouter();
-  const { user } = useSession();
+  const { user } = useUser();
 
   // Rename the state variable
   const [insights, setInsights] = useState<
@@ -341,13 +341,13 @@ export default function Dashboard() {
   const loadActivities = useCallback(async () => {
     console.log("loadActivities called");
     try {
-      const userActivities = await getUserActivities(user?._id || "default-user");
+      const userActivities = await getUserActivities(user?.id || "default-user");
       setActivities(userActivities);
       setActivityHistory(transformActivitiesToDayActivity(userActivities));
     } catch (error) {
       console.error("Error loading activities:", error);
     }
-  }, []);
+  }, [user?.id]);
 
   useEffect(() => {
     setMounted(true);
@@ -420,7 +420,7 @@ export default function Dashboard() {
       icon: Brain,
       color: "text-purple-500",
       bgColor: "bg-purple-500/10",
-      description: "Today&apos;s average mood",
+      description: "Today's average mood",
     },
     {
       title: "Completion Rate",
@@ -462,7 +462,7 @@ export default function Dashboard() {
     setIsSavingMood(true);
     try {
       await saveMoodData({
-        userId: user?._id || "default-user",
+        userId: user?.id || "default-user",
         mood: data.moodScore,
         note: "",
       });
@@ -483,7 +483,7 @@ export default function Dashboard() {
     async (gameName: string, description: string) => {
       try {
         await logActivity({
-          userId: user?._id || "default-user",
+          userId: user?.id || "default-user",
           type: "game",
           name: gameName,
           description: description,
@@ -496,7 +496,7 @@ export default function Dashboard() {
         console.error("Error logging game activity:", error);
       }
     },
-    [loadActivities]
+    [loadActivities, user?.id]
   );
 
   // Simple loading state
@@ -519,7 +519,7 @@ export default function Dashboard() {
             className="space-y-2"
           >
             <h1 className="text-3xl font-bold text-foreground">
-              Welcome back, {user?.name || "there"}
+              Welcome back, {user?.firstName || user?.username || "there"}
             </h1>
             <p className="text-muted-foreground">
               {currentTime.toLocaleDateString("en-US", {
@@ -568,20 +568,20 @@ export default function Dashboard() {
                       onClick={handleStartTherapy}
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">
-                          <MessageSquare className="w-4 h-4 text-white" />
+                        <div className="w-8 h-8 rounded-full bg-primary-foreground/10 flex items-center justify-center">
+                          <MessageSquare className="w-4 h-4 text-primary-foreground" />
                         </div>
                         <div className="text-left">
-                          <div className="font-semibold text-white">
+                          <div className="font-semibold text-primary-foreground">
                             Start Therapy
                           </div>
-                          <div className="text-xs text-white/80">
+                          <div className="text-xs text-primary-foreground/80">
                             Begin a new session
                           </div>
                         </div>
                       </div>
                       <div className="opacity-0 group-hover/button:opacity-100 transition-opacity">
-                        <ArrowRight className="w-5 h-5 text-white" />
+                        <ArrowRight className="w-5 h-5 text-primary-foreground" />
                       </div>
                     </Button>
 
@@ -636,7 +636,7 @@ export default function Dashboard() {
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <div>
-                    <CardTitle>Today's Overview</CardTitle>
+                    <CardTitle>Today&apos;s Overview</CardTitle>
                     <CardDescription>
                       Your wellness metrics for{" "}
                       {format(new Date(), "MMMM d, yyyy")}
@@ -757,7 +757,11 @@ export default function Dashboard() {
               Move the slider to track your current mood
             </DialogDescription>
           </DialogHeader>
-          <MoodForm onSuccess={() => setShowMoodModal(false)} />
+          <MoodForm onSuccess={async () => {
+             setShowMoodModal(false);
+             await loadActivities();
+             await fetchDailyStats();
+          }} />
         </DialogContent>
       </Dialog>
 

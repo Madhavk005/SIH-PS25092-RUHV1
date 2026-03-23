@@ -18,7 +18,7 @@ export function FixedChat() {
   const [messages, setMessages] = useState([
     {
       role: "assistant",
-      content: "Hi! I'm Ruh V1. How are you feeling today?",
+      content: "Hi! I'm Calmora. How are you feeling today?",
       timestamp: new Date(),
     },
   ]);

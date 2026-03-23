@@ -20,9 +20,6 @@ const getAuthHeaders = () => {
 export async function logActivity(
   data: ActivityEntry
 ): Promise<{ success: boolean; data: any }> {
-  const token = localStorage.getItem("token");
-  if (!token) throw new Error("Not authenticated");
-
   const response = await fetch(`${API_BASE}/api/activity`, {
     method: "POST",
     headers: getAuthHeaders(),

@@ -1,4 +1,4 @@
-# Ruh: Digital Mental Health & Psychological Support System
+# Calmora: Digital Mental Health & Psychological Support System
 
 ## Basic Info
 
@@ -51,7 +51,7 @@ Hence, a tailored open-source solution is needed.
 
 ## Team Details
 
-### Ruh (Project & Team)
+### Calmora (Project & Team)
 It is an **Arabic and Persian word**, also used in Urdu and Kashmiri, meaning **“soul” or “spirit.”**
 - **Inner peace**
 - **Mental well-being**
@@ -102,7 +102,7 @@ It is an **Arabic and Persian word**, also used in Urdu and Kashmiri, meaning **
 ### Open-Source Repositories
 | Name | Purpose | Link |
 | --- | --- | --- |
-| Ruh Project Repo | Main repository for project code & documentation | [Link](https://github.com/Madhavk005/Ruh-PS-25092.git) |
+| Calmora Project Repo | Main repository for project code & documentation | [Link](https://github.com/Madhavk005/Calmora-PS-25092.git) |
 | MentalLLaMA | AI-driven mental health chatbot | [Link](https://github.com/SteveKGYang/MentalLLaMA) |
 | Rogendo / Mental-health-Chatbot | Chatbot logic and examples | [Link](https://github.com/Rogendo/Mental-health-Chatbot) |
 | nafas | NLP-based mental health support | [Link](https://github.com/sepandhaghighi/nafas) |
@@ -380,7 +380,7 @@ Purpose → User control & privacy.
 
 ### **Slide 1: Title Page**
 
-- Project Name: **Ruh**
+- Project Name: **Calmora**
 - Subtitle: *Digital Mental Health & Psychological Support System for Students*
 - Team Name & Members
 - Institution / Competition
@@ -391,7 +391,7 @@ Purpose → User control & privacy.
 ### **Slide 2: Idea Title & Solution**
 
 - **Problem:** Rising mental health issues among students (anxiety, stress, burnout, isolation)
-- **Solution – Ruh:**
+- **Solution – Calmora:**
     - AI-guided First-Aid Chatbot
     - Mood Tracker & Journaling
     - Confidential Counseling Booking
@@ -554,11 +554,11 @@ Purpose → User control & privacy.
 
 ---
 
-# **Logo Design Brief – Ruh**
+# **Logo Design Brief – Calmora**
 
 ### **Project Name:**
 
-**Ruh** – Digital Mental Health & Psychological Support System
+**Calmora** – Digital Mental Health & Psychological Support System
 
 ### **Tagline (optional):**
 
@@ -566,7 +566,7 @@ Purpose → User control & privacy.
 
 ### **About the Project:**
 
-Ruh is a **digital platform for higher education students** offering mental health support, AI-guided first-aid, confidential counseling, peer support, and psychoeducational resources. The platform focuses on **stigma-free, culturally relevant, and accessible mental wellness**, especially for students in rural and semi-urban colleges.
+Calmora is a **digital platform for higher education students** offering mental health support, AI-guided first-aid, confidential counseling, peer support, and psychoeducational resources. The platform focuses on **stigma-free, culturally relevant, and accessible mental wellness**, especially for students in rural and semi-urban colleges.
 
 ---
 
@@ -1056,7 +1056,7 @@ Intervention Planning
 
 ---
 
-# **Business Model for Ruh (Updated with MPower Collaboration)**
+# **Business Model for Calmora (Updated with MPower Collaboration)**
 
 ## **1. Freemium Model (Core Idea)**
 

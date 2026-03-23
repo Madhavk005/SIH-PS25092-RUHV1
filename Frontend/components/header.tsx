@@ -13,18 +13,15 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "./theme-toggle";
-import { SignInButton } from "@/components/auth/sign-in-button";
 import { SOSButton } from "@/components/safenet/sos-button";
-import { useSession } from "@/lib/contexts/session-context";
+import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
 
 export function Header() {
-  const { isAuthenticated, logout, user } = useSession();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-
-  console.log("Header: Auth state:", { isAuthenticated, user });
   const navItems = [
     { href: "/features", label: "Features" },
-    { href: "/about", label: "About Ruh V1" },
+    { href: "/doctors", label: "Professionals" },
+    { href: "/about", label: "About Calmora" },
   ];
 
   return (
@@ -39,7 +36,7 @@ export function Header() {
             <AudioWaveform className="h-7 w-7 text-primary animate-pulse-gentle" />
             <div className="flex flex-col">
               <span className="font-semibold text-lg bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent">
-                Ruh V1
+                Calmora
               </span>
               <span className="text-xs dark:text-muted-foreground">
                 Your mental health Companion{" "}
@@ -67,29 +64,29 @@ export function Header() {
               {/* SOS Button - Always visible */}
               <SOSButton variant="header" />
 
-              {isAuthenticated ? (
-                <>
-                  <Button
-                    asChild
-                    className="hidden md:flex gap-2 bg-primary/90 hover:bg-primary"
-                  >
-                    <Link href="/dashboard">
-                      <MessageCircle className="w-4 h-4 mr-1" />
-                      Start Chat
-                    </Link>
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={logout}
-                    className="text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    <LogOut className="w-4 h-4 mr-2" />
-                    Sign out
-                  </Button>
-                </>
-              ) : (
-                <SignInButton />
-              )}
+              <Show when="signed-in">
+                <Button
+                  asChild
+                  className="hidden md:flex gap-2 bg-primary/90 hover:bg-primary"
+                >
+                  <Link href="/dashboard">
+                    <MessageCircle className="w-4 h-4 mr-1" />
+                    Start Chat
+                  </Link>
+                </Button>
+                <UserButton />
+              </Show>
+
+              <Show when="signed-out">
+                <div className="flex gap-2">
+                  <SignInButton mode="modal">
+                    <Button variant="outline" className="hidden md:flex">Log In</Button>
+                  </SignInButton>
+                  <SignUpButton mode="modal">
+                    <Button className="hidden md:flex">Sign Up</Button>
+                  </SignUpButton>
+                </div>
+              </Show>
 
               <Button
                 variant="ghost"
@@ -121,17 +118,28 @@ export function Header() {
                   {item.label}
                 </Link>
               ))}
-              {isAuthenticated && (
+              <Show when="signed-in">
                 <Button
                   asChild
                   className="mt-2 mx-4 gap-2 bg-primary/90 hover:bg-primary"
+                  onClick={() => setIsMenuOpen(false)}
                 >
                   <Link href="/dashboard">
                     <MessageCircle className="w-4 h-4" />
                     <span>Start Chat</span>
                   </Link>
                 </Button>
-              )}
+              </Show>
+              <Show when="signed-out">
+                <div className="flex flex-col gap-2 mx-4 mt-2">
+                  <SignInButton mode="modal">
+                    <Button variant="outline" className="w-full justify-start" onClick={() => setIsMenuOpen(false)}>Log In</Button>
+                  </SignInButton>
+                  <SignUpButton mode="modal">
+                    <Button className="w-full justify-start" onClick={() => setIsMenuOpen(false)}>Sign Up</Button>
+                  </SignUpButton>
+                </div>
+              </Show>
             </nav>
           </div>
         )}

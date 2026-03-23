@@ -1,0 +1,18 @@
+{
+  "name": "sih-ps25092-ruhv1-workspace",
+  "private": true,
+  "workspaces": [
+    "Backend",
+    "Frontend"
+  ],
+  "scripts": {
+    "install:all": "npm install",
+    "dev": "npm run dev:backend & npm run dev:frontend",
+    "dev:backend": "npm run dev --workspace=ai-therapy-agent-backend",
+    "dev:frontend": "npm run dev --workspace=shadcn-landing-page",
+    "build:backend": "npm run build --workspace=ai-therapy-agent-backend",
+    "build:frontend": "npm run build --workspace=shadcn-landing-page",
+    "build:all": "npm run build --workspaces",
+    "lint:frontend": "npm run lint --workspace=shadcn-landing-page"
+  }
+}

@@ -21,8 +21,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/components/ui/use-toast";
-import { useSession } from "@/lib/contexts/session-context";
+import { useUser } from "@clerk/nextjs";
 import { logActivity } from "@/lib/api/activity";
+import { logActivity as mockLogActivity } from "@/lib/static-dashboard-data";
 
 const activityTypes = [
   { id: "meditation", name: "Meditation" },
@@ -50,7 +51,8 @@ export function ActivityLogger({
   const [duration, setDuration] = useState("");
   const [description, setDescription] = useState("");
   const { toast } = useToast();
-  const { user, isAuthenticated, loading } = useSession();
+  const { user, isSignedIn: isAuthenticated, isLoaded } = useUser();
+  const loading = !isLoaded;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,6 +77,15 @@ export function ActivityLogger({
     setIsLoading(true);
     try {
       await logActivity({
+        type,
+        name,
+        description,
+        duration: duration ? parseInt(duration) : undefined,
+      });
+
+      // Update local dashboard state
+      await mockLogActivity({
+        userId: user?.id || "default-user",
         type,
         name,
         description,

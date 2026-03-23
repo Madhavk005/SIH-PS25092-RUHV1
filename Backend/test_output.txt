@@ -1,0 +1,33 @@
+
+> ai-therapy-agent-backend@1.0.0 test
+> jest
+
+ts-jest[ts-compiler] (WARN) Using hybrid module kind (Node16/18/Next) is only supported in "isolatedModules: true". Please set "isolatedModules: true" in your tsconfig.json.
+PASS src/__tests__/sentiment.test.ts
+  ● Console
+
+    console.error
+      Gemini Sentiment Analysis Error: SyntaxError: Unexpected token 'T', "This is ju"... is not valid JSON
+          at JSON.parse (<anonymous>)
+          at analyzeSentiment (/Users/madhavkohli/Desktop/SIH-PS25092-RUHV1/Backend/src/utils/sentiment.ts:37:25)
+          at processTicksAndRejections (node:internal/process/task_queues:103:5)
+          at Object.<anonymous> (/Users/madhavkohli/Desktop/SIH-PS25092-RUHV1/Backend/src/__tests__/sentiment.test.ts:57:20)
+
+      42 |     };
+      43 |   } catch (error) {
+    > 44 |     console.error("Gemini Sentiment Analysis Error:", error);
+         |             ^
+      45 |     // Fallback to neutral if Gemini fails (e.g. rate limit)
+      46 |     return { sentiment: "neutral", confidence: 0.5 };
+      47 |   }
+
+      at analyzeSentiment (src/utils/sentiment.ts:44:13)
+      at Object.<anonymous> (src/__tests__/sentiment.test.ts:57:20)
+
+PASS src/__tests__/chat.test.ts
+
+Test Suites: 2 passed, 2 total
+Tests:       7 passed, 7 total
+Snapshots:   0 total
+Time:        2.136 s
+Ran all test suites.

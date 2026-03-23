@@ -2,36 +2,47 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: 'Grift';
+  src: url('/fonts/Grift.woff2') format('woff2'),
+       url('/fonts/Grift.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
 @layer base {
   :root {
-    /* Calming light theme colors */
+    --font-grift: 'Grift', sans-serif;
+
+    /* Calming light theme colors - High Contrast */
     --background: 180 20% 99%;
-    --foreground: 200 8% 24%;
+    --foreground: 200 15% 15%;
 
     --card: 180 20% 99%;
-    --card-foreground: 200 8% 24%;
+    --card-foreground: 200 15% 15%;
 
     --popover: 180 20% 99%;
-    --popover-foreground: 200 8% 24%;
+    --popover-foreground: 200 15% 15%;
 
-    /* Soft sage green as primary */
-    --primary: 150 30% 60%;
-    --primary-foreground: 150 40% 16%;
+    /* Stronger sage green primary for better contrast */
+    --primary: 153 60% 30%;
+    --primary-foreground: 0 0% 100%;
 
     /* Gentle lavender as secondary */
-    --secondary: 250 20% 96%;
-    --secondary-foreground: 250 10% 30%;
+    --secondary: 250 30% 90%;
+    --secondary-foreground: 250 40% 20%;
 
     /* Muted tones */
-    --muted: 210 20% 96%;
-    --muted-foreground: 215 16% 45%;
+    --muted: 210 20% 92%;
+    --muted-foreground: 215 20% 35%;
 
     /* Soft accent */
-    --accent: 180 25% 95%;
-    --accent-foreground: 200 8% 24%;
+    --accent: 180 25% 90%;
+    --accent-foreground: 200 15% 15%;
 
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 210 20% 98%;
+    --destructive: 0 84% 45%;
+    --destructive-foreground: 0 0% 100%;
 
     --border: 200 10% 90%;
     --input: 200 10% 90%;
@@ -41,34 +52,34 @@
   }
 
   .dark {
-    /* Soothing dark theme colors */
-    --background: 200 50% 3%;
+    /* Soothing dark theme colors - High Contrast */
+    --background: 200 40% 5%;
     --foreground: 210 20% 98%;
 
-    --card: 200 50% 3%;
+    --card: 200 40% 5%;
     --card-foreground: 210 20% 98%;
 
-    --popover: 200 50% 3%;
+    --popover: 200 40% 5%;
     --popover-foreground: 210 20% 98%;
 
-    /* Soft sage in dark mode */
-    --primary: 150 30% 70%;
-    --primary-foreground: 150 40% 16%;
+    /* Brighter sage in dark mode for contrast against dark background */
+    --primary: 153 50% 65%;
+    --primary-foreground: 153 60% 10%;
 
     /* Gentle purple in dark mode */
-    --secondary: 250 20% 20%;
+    --secondary: 250 30% 25%;
     --secondary-foreground: 210 20% 98%;
 
     /* Muted dark tones */
-    --muted: 200 50% 10%;
-    --muted-foreground: 210 20% 70%;
+    --muted: 200 40% 15%;
+    --muted-foreground: 210 20% 75%;
 
     /* Soft dark accent */
-    --accent: 200 50% 10%;
+    --accent: 200 40% 15%;
     --accent-foreground: 210 20% 98%;
 
-    --destructive: 0 62% 30%;
-    --destructive-foreground: 210 20% 98%;
+    --destructive: 0 70% 50%;
+    --destructive-foreground: 0 0% 100%;
 
     --border: 200 50% 10%;
     --input: 200 50% 10%;

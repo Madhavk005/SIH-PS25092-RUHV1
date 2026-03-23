@@ -6,6 +6,8 @@ import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { Toaster } from "@/components/ui/toaster";
 import { Providers } from "@/components/providers";
+import { ClerkProvider } from "@clerk/nextjs";
+import { BatteryTracker } from "@/components/battery-tracker";
 
 // Initialize the fonts
 const inter = Inter({
@@ -25,14 +27,17 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.variable} font-sans antialiased`}>
-        <Providers>
-          <Header />
-          <main>{children}</main>
-          <Footer />
-          <Toaster />
-        </Providers>
-      </body>
+      <ClerkProvider>
+        <body className={`${inter.variable} font-sans antialiased`}>
+          <Providers>
+            <Header />
+            <main>{children}</main>
+            <Footer />
+            <Toaster />
+            <BatteryTracker />
+          </Providers>
+        </body>
+      </ClerkProvider>
     </html>
   );
 }

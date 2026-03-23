@@ -1,0 +1,39 @@
+
+> shadcn-landing-page@0.1.0 build
+> next build
+
+  ▲ Next.js 14.2.3
+  - Environments: .env.local
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/12) ...
+   Generating static pages (3/12) 
+   Generating static pages (6/12) 
+   Generating static pages (9/12) 
+ ✓ Generating static pages (12/12)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                              Size     First Load JS
+┌ ○ /                                    6.33 kB         156 kB
+├ ○ /_not-found                          875 B          88.2 kB
+├ ○ /about                               1.92 kB         135 kB
+├ ○ /api/doctors                         0 B                0 B
+├ ○ /dashboard                           25.8 kB         233 kB
+├ ○ /doctors                             10.9 kB         170 kB
+├ ○ /features                            3.14 kB         136 kB
+├ ○ /forgot-password                     3.38 kB         105 kB
+├ ○ /reset-password                      3.44 kB         105 kB
+└ ƒ /therapy/[sessionId]                 47.5 kB         185 kB
++ First Load JS shared by all            87.3 kB
+  ├ chunks/23-350a2bc6e85ce6a1.js        31.6 kB
+  ├ chunks/fd9d1056-5eab80ded48078fd.js  53.6 kB
+  └ other shared chunks (total)          2.04 kB
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

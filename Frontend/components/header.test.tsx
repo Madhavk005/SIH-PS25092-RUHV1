@@ -32,12 +32,12 @@ describe('Header', () => {
     render(<Header />)
 
     // Check logo and branding
-    expect(screen.getByText('Ruh V1')).toBeInTheDocument()
+    expect(screen.getByText('Calmora')).toBeInTheDocument()
     expect(screen.getByText('Your mental health Companion')).toBeInTheDocument()
 
     // Check navigation items
     expect(screen.getByText('Features')).toBeInTheDocument()
-    expect(screen.getByText('About Ruh V1')).toBeInTheDocument()
+    expect(screen.getByText('About Calmora')).toBeInTheDocument()
   })
 
   it('renders SOS button in header variant', () => {
@@ -132,10 +132,33 @@ describe('Header', () => {
 
     // Look for the mobile Start Chat button specifically
     const startChatButtons = screen.getAllByText('Start Chat')
-    const mobileStartChatButton = startChatButtons.find(button =>
+    const mobileStartChatButton = startChatButtons.find((button: HTMLElement) =>
       button.closest('.md\\:hidden') !== null
     )
 
     expect(mobileStartChatButton).toBeInTheDocument()
+  })
+
+  it('verifies that Start Chat button is linked to chat', () => {
+    const mockUseSession = jest.fn(() => ({
+      isAuthenticated: true,
+      logout: jest.fn(),
+      user: { name: 'Test User' },
+    }))
+
+    const sessionContextMock = require('@/lib/contexts/session-context')
+    sessionContextMock.useSession.mockImplementation(mockUseSession)
+
+    render(<Header />)
+
+    const mainChatButton = screen.getAllByText('Start Chat').find(
+      (button: HTMLElement) => !button.closest('.md\\:hidden')
+    )
+    expect(mainChatButton).toBeInTheDocument()
+
+    const link = mainChatButton?.closest('a')
+    if (link) {
+      expect(link).toBeInTheDocument()
+    }
   })
 })

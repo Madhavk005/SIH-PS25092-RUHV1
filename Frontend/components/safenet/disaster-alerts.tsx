@@ -1,21 +1,21 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   AlertTriangle,
   Cloud,
   CloudRain,
   Zap,
   Wind,
-  Thermometer,
   MapPin,
   Clock,
   ExternalLink,
   Bell,
-  BellOff,
   CheckCircle,
   X,
+  ChevronRight,
+  ShieldCheck,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -52,12 +52,12 @@ interface DisasterAlertsProps {
 }
 
 const alertTypes = [
-  { value: "weather", label: "Weather", icon: Cloud, color: "text-blue-600" },
-  { value: "fire", label: "Fire", icon: Zap, color: "text-red-600" },
-  { value: "flood", label: "Flood", icon: CloudRain, color: "text-cyan-600" },
-  { value: "earthquake", label: "Earthquake", icon: AlertTriangle, color: "text-orange-600" },
-  { value: "storm", label: "Storm", icon: Wind, color: "text-gray-600" },
-  { value: "emergency", label: "Emergency", icon: Bell, color: "text-purple-600" },
+  { value: "weather", label: "Weather", icon: Cloud, color: "text-blue-500", bg: "bg-blue-500/10", border: "border-blue-500/20" },
+  { value: "fire", label: "Fire", icon: Zap, color: "text-red-500", bg: "bg-red-500/10", border: "border-red-500/20" },
+  { value: "flood", label: "Flood", icon: CloudRain, color: "text-cyan-500", bg: "bg-cyan-500/10", border: "border-cyan-500/20" },
+  { value: "earthquake", label: "Earthquake", icon: AlertTriangle, color: "text-orange-500", bg: "bg-orange-500/10", border: "border-orange-500/20" },
+  { value: "storm", label: "Storm", icon: Wind, color: "text-indigo-500", bg: "bg-indigo-500/10", border: "border-indigo-500/20" },
+  { value: "emergency", label: "Emergency", icon: Bell, color: "text-purple-500", bg: "bg-purple-500/10", border: "border-purple-500/20" },
 ];
 
 const mockAlerts: DisasterAlert[] = [
@@ -128,47 +128,43 @@ export function DisasterAlerts({ alerts, onAlertsChange }: DisasterAlertsProps) 
   const [notificationEnabled, setNotificationEnabled] = useState(true);
   const [selectedAlert, setSelectedAlert] = useState<DisasterAlert | null>(null);
 
-  const getSeverityColor = (severity: string) => {
+  const getSeverityStyles = (severity: string) => {
     switch (severity) {
       case "critical":
-        return "border-red-500 bg-red-50";
+        return { wrapper: "border-red-500/40 bg-red-500/5 shadow-[0_0_15px_rgba(239,68,68,0.1)]", badge: "bg-red-500 text-white border-transparent", icon: "text-red-500", bg: "bg-red-500/10 border-red-500/20" };
       case "high":
-        return "border-orange-500 bg-orange-50";
+        return { wrapper: "border-orange-500/30 bg-orange-500/5 shadow-[0_0_10px_rgba(249,115,22,0.05)]", badge: "bg-orange-500 text-white border-transparent", icon: "text-orange-500", bg: "bg-orange-500/10 border-orange-500/20" };
       case "medium":
-        return "border-yellow-500 bg-yellow-50";
+        return { wrapper: "border-yellow-500/20 bg-yellow-500/5", badge: "bg-yellow-500/20 text-yellow-600 border-yellow-500/30", icon: "text-yellow-500", bg: "bg-yellow-500/10 border-yellow-500/20" };
       case "low":
-        return "border-green-500 bg-green-50";
+        return { wrapper: "border-green-500/20 bg-green-500/5", badge: "bg-green-500/20 text-green-600 border-green-500/30", icon: "text-green-500", bg: "bg-green-500/10 border-green-500/20" };
       default:
-        return "border-gray-500 bg-gray-50";
+        return { wrapper: "border-muted bg-muted/10", badge: "bg-muted text-muted-foreground border-transparent", icon: "text-muted-foreground", bg: "bg-muted/20 border-border" };
     }
   };
 
-  const getSeverityIcon = (severity: string) => {
+  const getSeverityIcon = (severity: string, className?: string) => {
     switch (severity) {
       case "critical":
-        return <AlertTriangle className="h-5 w-5 text-red-600" />;
+        return <AlertTriangle className={cn("h-5 w-5", className)} />;
       case "high":
-        return <AlertTriangle className="h-5 w-5 text-orange-600" />;
+        return <AlertTriangle className={cn("h-5 w-5", className)} />;
       case "medium":
-        return <Clock className="h-5 w-5 text-yellow-600" />;
+        return <Clock className={cn("h-5 w-5", className)} />;
       case "low":
-        return <CheckCircle className="h-5 w-5 text-green-600" />;
+        return <CheckCircle className={cn("h-5 w-5", className)} />;
       default:
-        return <CheckCircle className="h-5 w-5 text-gray-600" />;
+        return <CheckCircle className={cn("h-5 w-5", className)} />;
     }
   };
 
-  const handleDismissAlert = (alertId: string) => {
+  const handleDismissAlert = (e: React.MouseEvent, alertId: string) => {
+    e.stopPropagation();
     const updatedAlerts = localAlerts.map(alert =>
       alert.id === alertId ? { ...alert, isActive: false } : alert
     );
     setLocalAlerts(updatedAlerts);
     onAlertsChange(updatedAlerts);
-  };
-
-  const handleMarkAsRead = (alertId: string) => {
-    // In a real app, this would update the read status
-    console.log("Marking alert as read:", alertId);
   };
 
   const activeAlerts = localAlerts.filter(alert => alert.isActive);
@@ -178,27 +174,27 @@ export function DisasterAlerts({ alerts, onAlertsChange }: DisasterAlertsProps) 
   return (
     <div className="space-y-6">
       {/* Alert Settings */}
-      <Card className="border-primary/10">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Bell className="h-5 w-5" />
-            Alert Settings
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-center justify-between">
-            <div>
-              <Label htmlFor="notifications" className="text-sm font-medium">
-                Push Notifications
-              </Label>
-              <p className="text-xs text-muted-foreground">
-                Receive alerts for critical safety updates
-              </p>
+      <Card className="border-primary/20 bg-card/60 backdrop-blur-md shadow-sm">
+        <CardContent className="p-5">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-primary/10 border border-primary/20">
+                <Bell className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <Label htmlFor="notifications" className="text-base font-bold cursor-pointer">
+                  Push Notifications
+                </Label>
+                <p className="text-sm text-muted-foreground font-medium mt-0.5">
+                  Receive instant alerts for critical safety updates
+                </p>
+              </div>
             </div>
             <Switch
               id="notifications"
               checked={notificationEnabled}
               onCheckedChange={setNotificationEnabled}
+              className="data-[state=checked]:bg-primary"
             />
           </div>
         </CardContent>
@@ -208,190 +204,250 @@ export function DisasterAlerts({ alerts, onAlertsChange }: DisasterAlertsProps) 
       {(criticalAlerts.length > 0 || highAlerts.length > 0) && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {criticalAlerts.length > 0 && (
-            <Card className="border-red-500 bg-red-50">
-              <CardContent className="p-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <AlertTriangle className="h-5 w-5 text-red-600" />
-                  <span className="font-semibold text-red-800">
-                    Critical Alerts
-                  </span>
-                </div>
-                <p className="text-sm text-red-700">
-                  {criticalAlerts.length} critical alert{criticalAlerts.length > 1 ? 's' : ''} active
-                </p>
-              </CardContent>
-            </Card>
+            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring" }}>
+              <Card className="border-red-500/30 bg-gradient-to-br from-red-500/10 to-transparent shadow-sm relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-red-500/10 rounded-full blur-3xl -mr-10 -mt-10" />
+                <CardContent className="p-5 flex items-center justify-between">
+                  <div>
+                    <div className="flex items-center gap-2.5 mb-1.5">
+                      <div className="relative">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-60"></span>
+                        <AlertTriangle className="relative h-5 w-5 text-red-500" />
+                      </div>
+                      <span className="font-bold text-red-600 dark:text-red-400">
+                        Critical Alerts
+                      </span>
+                    </div>
+                    <p className="text-sm text-red-600/80 font-medium">
+                      {criticalAlerts.length} critical alert{criticalAlerts.length > 1 ? 's' : ''} active
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
           )}
 
           {highAlerts.length > 0 && (
-            <Card className="border-orange-500 bg-orange-50">
-              <CardContent className="p-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <AlertTriangle className="h-5 w-5 text-orange-600" />
-                  <span className="font-semibold text-orange-800">
-                    High Priority
-                  </span>
-                </div>
-                <p className="text-sm text-orange-700">
-                  {highAlerts.length} high priority alert{highAlerts.length > 1 ? 's' : ''} active
-                </p>
-              </CardContent>
-            </Card>
+            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", delay: 0.1 }}>
+              <Card className="border-orange-500/30 bg-gradient-to-br from-orange-500/10 to-transparent shadow-sm relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/10 rounded-full blur-3xl -mr-10 -mt-10" />
+                <CardContent className="p-5 flex items-center justify-between">
+                  <div>
+                    <div className="flex items-center gap-2.5 mb-1.5">
+                      <AlertTriangle className="h-5 w-5 text-orange-500" />
+                      <span className="font-bold text-orange-600 dark:text-orange-400">
+                        High Priority
+                      </span>
+                    </div>
+                    <p className="text-sm text-orange-600/80 font-medium">
+                      {highAlerts.length} high priority alert{highAlerts.length > 1 ? 's' : ''} active
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
           )}
         </div>
       )}
 
       {/* Active Alerts */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold">Active Alerts</h3>
-          <Badge variant="outline">
-            {activeAlerts.length} active
+        <div className="flex items-center justify-between px-1">
+          <h3 className="text-xl font-bold tracking-tight">Active Disasters Array</h3>
+          <Badge variant="secondary" className="font-semibold px-3 text-sm rounded-full">
+            {activeAlerts.length} Active
           </Badge>
         </div>
 
         {activeAlerts.length === 0 ? (
-          <Card className="border-primary/10">
-            <CardContent className="p-8 text-center">
-              <CheckCircle className="h-12 w-12 text-green-600 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold mb-2">All Clear</h3>
-              <p className="text-muted-foreground">
-                No active safety alerts in your area.
-              </p>
-            </CardContent>
-          </Card>
+          <motion.div 
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            <Card className="border-dashed border-2 border-primary/20 bg-card/30 backdrop-blur-sm">
+              <CardContent className="py-16 text-center flex flex-col items-center">
+                <div className="p-4 rounded-full bg-green-500/10 mb-4 ring-8 ring-green-500/5">
+                  <ShieldCheck className="h-10 w-10 text-green-500" />
+                </div>
+                <h3 className="text-xl font-bold mb-2">All Clear</h3>
+                <p className="text-muted-foreground font-medium max-w-sm">
+                  There are no active safety alerts in your monitored area right now.
+                </p>
+              </CardContent>
+            </Card>
+          </motion.div>
         ) : (
           <div className="grid gap-4">
-            {activeAlerts.map((alert, index) => (
-              <motion.div
-                key={alert.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
-              >
-                <Card className={cn("border-2", getSeverityColor(alert.severity))}>
-                  <CardContent className="p-4">
-                    <div className="flex items-start justify-between mb-3">
-                      <div className="flex items-center gap-3">
-                        {getSeverityIcon(alert.severity)}
-                        <div>
-                          <h4 className="font-semibold">{alert.title}</h4>
-                          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                            <MapPin className="h-3 w-3" />
-                            {alert.location}
-                            <Clock className="h-3 w-3 ml-2" />
-                            {alert.timestamp.toLocaleTimeString()}
+            <AnimatePresence>
+              {activeAlerts.map((alert, index) => {
+                const styles = getSeverityStyles(alert.severity);
+                const typeInfo = alertTypes.find(t => t.value === alert.type);
+                
+                return (
+                  <motion.div
+                    layout
+                    key={alert.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    transition={{ type: "spring", stiffness: 100, damping: 20, delay: index * 0.05 }}
+                  >
+                    <Card 
+                      className={cn("border cursor-pointer transition-all hover:shadow-md group", styles.wrapper)}
+                      onClick={() => setSelectedAlert(alert)}
+                    >
+                      <CardContent className="p-0">
+                        <div className="p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                          
+                          {/* Alert Header & Content */}
+                          <div className="flex gap-4">
+                            <div className={cn("shrink-0 p-3 rounded-xl border mt-0.5", typeInfo?.bg, typeInfo?.border)}>
+                              {typeInfo && <typeInfo.icon className={cn("h-6 w-6", typeInfo.color)} />}
+                            </div>
+                            
+                            <div className="space-y-2.5">
+                              <div>
+                                <h4 className="font-bold text-lg leading-tight group-hover:text-primary transition-colors">{alert.title}</h4>
+                                <div className="flex items-center gap-3 text-sm text-foreground/60 mt-1 font-medium">
+                                  <span className="flex items-center gap-1.5 line-clamp-1"><MapPin className="h-3.5 w-3.5" />{alert.location}</span>
+                                  <span>&bull;</span>
+                                  <span className="flex items-center gap-1.5 shrink-0"><Clock className="h-3.5 w-3.5" />{alert.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                </div>
+                              </div>
+                              <p className="text-sm text-muted-foreground line-clamp-2 pr-4">{alert.description}</p>
+                              
+                              <div className="flex flex-wrap items-center gap-2 pt-1">
+                                <Badge variant="outline" className={cn("px-2.5 rounded-md uppercase tracking-wider text-[10px]", styles.badge)}>
+                                  {alert.severity}
+                                </Badge>
+                                <Badge variant="secondary" className="px-2.5 rounded-md text-[11px] font-medium bg-secondary/50">
+                                  {typeInfo?.label}
+                                </Badge>
+                              </div>
+                            </div>
                           </div>
+
+                          {/* Action Buttons */}
+                          <div className="flex sm:flex-col items-center gap-2 ml-14 sm:ml-0 shrink-0 border-t sm:border-t-0 pt-3 sm:pt-0">
+                            <Button
+                              variant="ghost"
+                              className="w-full sm:w-auto text-muted-foreground hover:text-foreground hover:bg-muted"
+                              size="sm"
+                              onClick={() => setSelectedAlert(alert)}
+                            >
+                              Details <ChevronRight className="h-4 w-4 ml-1" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={(e) => handleDismissAlert(e, alert.id)}
+                              className="w-full sm:w-auto text-muted-foreground hover:text-red-500 hover:bg-red-500/10"
+                            >
+                              <X className="h-4 w-4 mr-2" /> Dismiss
+                            </Button>
+                          </div>
+
                         </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setSelectedAlert(alert)}
-                        >
-                          View Details
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleDismissAlert(alert.id)}
-                          className="text-red-600 hover:text-red-700"
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </div>
-
-                    <p className="text-sm mb-3">{alert.description}</p>
-
-                    <div className="flex items-center gap-2">
-                      <Badge variant="outline" className="text-xs">
-                        {alertTypes.find(type => type.value === alert.type)?.label}
-                      </Badge>
-                      <Badge
-                        variant="outline"
-                        className={cn(
-                          "text-xs",
-                          alert.severity === "critical" && "border-red-500 text-red-700",
-                          alert.severity === "high" && "border-orange-500 text-orange-700",
-                          alert.severity === "medium" && "border-yellow-500 text-yellow-700",
-                          alert.severity === "low" && "border-green-500 text-green-700"
-                        )}
-                      >
-                        {alert.severity.toUpperCase()}
-                      </Badge>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
           </div>
         )}
       </div>
 
       {/* Alert Details Dialog */}
-      {selectedAlert && (
-        <Dialog open={!!selectedAlert} onOpenChange={() => setSelectedAlert(null)}>
-          <DialogContent className="sm:max-w-[600px]">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                {getSeverityIcon(selectedAlert.severity)}
-                {selectedAlert.title}
-              </DialogTitle>
-            </DialogHeader>
+      <AnimatePresence>
+        {selectedAlert && (
+          <Dialog open={!!selectedAlert} onOpenChange={(open) => !open && setSelectedAlert(null)}>
+            <DialogContent className="sm:max-w-[600px] border-border/50 bg-background/95 backdrop-blur-xl shadow-2xl p-0 overflow-hidden">
+              {(() => {
+                const styles = getSeverityStyles(selectedAlert.severity);
+                const typeInfo = alertTypes.find(t => t.value === selectedAlert.type);
+                
+                return (
+                  <>
+                    <div className={cn("p-6 pb-0", styles.wrapper.split(' ')[1])}>
+                      <DialogHeader>
+                        <div className="flex justify-between items-start gap-4">
+                          <div className="flex gap-4 items-start pb-4 border-b border-border/40 w-full">
+                            <div className={cn("shrink-0 p-3 rounded-xl border mt-0.5 bg-background shadow-sm", styles.bg)}>
+                              {getSeverityIcon(selectedAlert.severity, styles.icon)}
+                            </div>
+                            <div className="pt-0.5">
+                              <Badge variant="outline" className={cn("px-2 mb-2 uppercase tracking-wider text-[10px]", styles.badge)}>
+                                {selectedAlert.severity} SEVERITY
+                              </Badge>
+                              <DialogTitle className="text-2xl font-bold leading-tight">
+                                {selectedAlert.title}
+                              </DialogTitle>
+                              <div className="flex flex-wrap items-center gap-4 text-sm font-medium text-foreground/70 mt-3 border-t border-border/40 pt-3">
+                                <div className="flex items-center gap-1.5 text-primary">
+                                  <MapPin className="h-4 w-4" />
+                                  {selectedAlert.location}
+                                </div>
+                                <div className="flex items-center gap-1.5 text-primary">
+                                  <Clock className="h-4 w-4" />
+                                  {selectedAlert.timestamp.toLocaleString()}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </DialogHeader>
+                    </div>
 
-            <div className="space-y-4">
-              <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                <div className="flex items-center gap-1">
-                  <MapPin className="h-4 w-4" />
-                  {selectedAlert.location}
-                </div>
-                <div className="flex items-center gap-1">
-                  <Clock className="h-4 w-4" />
-                  {selectedAlert.timestamp.toLocaleString()}
-                </div>
-              </div>
+                    <div className="p-6 space-y-6 max-h-[60vh] overflow-y-auto">
+                      <div className="prose prose-sm dark:prose-invert">
+                        <p className="text-[15px] leading-relaxed text-foreground/90">{selectedAlert.description}</p>
+                      </div>
 
-              <p className="text-sm">{selectedAlert.description}</p>
+                      {selectedAlert.instructions && selectedAlert.instructions.length > 0 && (
+                        <div className="bg-muted/30 border border-muted p-5 rounded-2xl">
+                          <h4 className="font-bold text-base mb-3 flex items-center gap-2">
+                            <ShieldCheck className="h-5 w-5 text-primary" /> Safety Instructions
+                          </h4>
+                          <ul className="space-y-3 pl-1">
+                            {selectedAlert.instructions.map((instruction, index) => (
+                              <li key={index} className="flex items-start gap-3">
+                                <div className="shrink-0 rounded-full p-1 bg-green-500/20 mt-0.5">
+                                  <CheckCircle className="h-3 w-3 text-green-500" />
+                                </div>
+                                <span className="text-sm font-medium">{instruction}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
 
-              {selectedAlert.instructions && selectedAlert.instructions.length > 0 && (
-                <div>
-                  <h4 className="font-semibold mb-2">Safety Instructions:</h4>
-                  <ul className="space-y-1">
-                    {selectedAlert.instructions.map((instruction, index) => (
-                      <li key={index} className="flex items-start gap-2 text-sm">
-                        <CheckCircle className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
-                        {instruction}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {selectedAlert.resources && selectedAlert.resources.length > 0 && (
-                <div>
-                  <h4 className="font-semibold mb-2">Resources:</h4>
-                  <div className="space-y-2">
-                    {selectedAlert.resources.map((resource, index) => (
-                      <Button
-                        key={index}
-                        variant="outline"
-                        size="sm"
-                        className="w-full justify-start"
-                        onClick={() => window.open(resource.url, '_blank')}
-                      >
-                        <ExternalLink className="h-4 w-4 mr-2" />
-                        {resource.name}
-                      </Button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </DialogContent>
-        </Dialog>
-      )}
+                      {selectedAlert.resources && selectedAlert.resources.length > 0 && (
+                        <div>
+                          <h4 className="font-bold text-sm text-muted-foreground uppercase tracking-wider mb-3 px-1">Authority Resources</h4>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            {selectedAlert.resources.map((resource, index) => (
+                              <Button
+                                key={index}
+                                variant="outline"
+                                className="w-full justify-between hover:bg-primary/5 hover:text-primary transition-colors border-primary/20 h-auto py-3 px-4 rounded-xl"
+                                onClick={() => window.open(resource.url, '_blank')}
+                              >
+                                <span className="font-semibold truncate">{resource.name}</span>
+                                <ExternalLink className="h-4 w-4 shrink-0 opacity-50" />
+                              </Button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </>
+                );
+              })()}
+            </DialogContent>
+          </Dialog>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

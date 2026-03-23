@@ -56,9 +56,9 @@ const relationshipOptions = [
 ];
 
 const priorityOptions = [
-  { value: "high", label: "High Priority", color: "bg-red-100 text-red-800" },
-  { value: "medium", label: "Medium Priority", color: "bg-yellow-100 text-yellow-800" },
-  { value: "low", label: "Low Priority", color: "bg-green-100 text-green-800" },
+  { value: "high", label: "High Priority", color: "bg-red-500/20 text-red-600" },
+  { value: "medium", label: "Medium Priority", color: "bg-yellow-500/20 text-yellow-600" },
+  { value: "low", label: "Low Priority", color: "bg-green-500/20 text-green-600" },
 ];
 
 export function EmergencyContacts({ contacts, onContactsChange }: EmergencyContactsProps) {
@@ -161,7 +161,7 @@ export function EmergencyContacts({ contacts, onContactsChange }: EmergencyConta
                   <div className="flex items-center gap-3">
                     <div className={cn(
                       "w-3 h-3 rounded-full",
-                      contact.isAvailable ? "bg-green-500" : "bg-gray-400"
+                      contact.isAvailable ? "bg-green-500" : "bg-muted-foreground"
                     )} />
                     <div>
                       <div className="flex items-center gap-2">

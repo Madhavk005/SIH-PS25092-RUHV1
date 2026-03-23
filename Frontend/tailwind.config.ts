@@ -58,6 +58,7 @@ export default {
       },
       fontFamily: {
         sans: [
+          "var(--font-grift)",
           "var(--font-inter)",
           "ui-sans-serif",
           "system-ui",

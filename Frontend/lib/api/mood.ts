@@ -31,9 +31,6 @@ const getAuthHeaders = () => {
 export async function trackMood(
   data: MoodEntry
 ): Promise<{ success: boolean; data: any }> {
-  const token = localStorage.getItem("token");
-  if (!token) throw new Error("Not authenticated");
-
   const response = await fetch(`${API_BASE}/api/mood`, {
     method: "POST",
     headers: getAuthHeaders(),
@@ -53,9 +50,6 @@ export async function getMoodHistory(params?: {
   endDate?: string;
   limit?: number;
 }): Promise<{ success: boolean; data: any[] }> {
-  const token = localStorage.getItem("token");
-  if (!token) throw new Error("Not authenticated");
-
   const queryParams = new URLSearchParams();
   if (params?.startDate) queryParams.append("startDate", params.startDate);
   if (params?.endDate) queryParams.append("endDate", params.endDate);
@@ -79,9 +73,6 @@ export async function getMoodStats(
   success: boolean;
   data: MoodStats;
 }> {
-  const token = localStorage.getItem("token");
-  if (!token) throw new Error("Not authenticated");
-
   const response = await fetch(`${API_BASE}/api/mood/stats?period=${period}`, {
     headers: getAuthHeaders(),
   });

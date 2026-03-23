@@ -114,13 +114,13 @@ const categoryColors = {
   car: "text-green-600 bg-green-50",
   work: "text-purple-600 bg-purple-50",
   health: "text-red-600 bg-red-50",
-  general: "text-gray-600 bg-gray-50",
+  general: "text-muted-foreground bg-muted/20",
 };
 
 const priorityColors = {
-  high: "border-red-200 bg-red-50",
-  medium: "border-yellow-200 bg-yellow-50",
-  low: "border-green-200 bg-green-50",
+  high: "border-red-500/20 bg-red-500/10",
+  medium: "border-yellow-500/20 bg-yellow-500/10",
+  low: "border-green-500/20 bg-green-500/10",
 };
 
 export function SafetyChecklist({ className }: SafetyChecklistProps) {
@@ -250,7 +250,7 @@ export function SafetyChecklist({ className }: SafetyChecklistProps) {
                         {item.completed ? (
                           <CheckSquare className="h-5 w-5 text-green-600" />
                         ) : (
-                          <Square className="h-5 w-5 text-gray-400" />
+                          <Square className="h-5 w-5 text-muted-foreground" />
                         )}
                       </button>
 
@@ -273,9 +273,9 @@ export function SafetyChecklist({ className }: SafetyChecklistProps) {
                           variant="outline"
                           className={cn(
                             "text-xs",
-                            item.priority === "high" && "border-red-200 text-red-700",
-                            item.priority === "medium" && "border-yellow-200 text-yellow-700",
-                            item.priority === "low" && "border-green-200 text-green-700"
+                            item.priority === "high" && "border-red-500/20 text-red-600",
+                            item.priority === "medium" && "border-yellow-500/20 text-yellow-600",
+                            item.priority === "low" && "border-green-500/20 text-green-600"
                           )}
                         >
                           {item.priority}
@@ -334,7 +334,7 @@ export function SafetyChecklist({ className }: SafetyChecklistProps) {
                       ...prev,
                       category: e.target.value as ChecklistItem["category"]
                     }))}
-                    className="w-full p-2 border rounded-md text-sm"
+                    className="w-full p-2 border rounded-md text-sm bg-background text-foreground"
                   >
                     <option value="home">Home</option>
                     <option value="car">Car</option>
@@ -353,7 +353,7 @@ export function SafetyChecklist({ className }: SafetyChecklistProps) {
                       ...prev,
                       priority: e.target.value as ChecklistItem["priority"]
                     }))}
-                    className="w-full p-2 border rounded-md text-sm"
+                    className="w-full p-2 border rounded-md text-sm bg-background text-foreground"
                   >
                     <option value="high">High</option>
                     <option value="medium">Medium</option>

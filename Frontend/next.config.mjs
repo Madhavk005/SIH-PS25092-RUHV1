@@ -5,9 +5,21 @@ const nextConfig = {
   // If you need to skip middleware URL normalization
   skipMiddlewareUrlNormalize: true,
 
-  experimental: {
-    // keep only valid experimental features here
-    missingSuspenseWithCSRBailout: true,
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "i.pravatar.cc",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "img.clerk.com",
+        port: "",
+        pathname: "/**",
+      }
+    ],
   },
 };
 

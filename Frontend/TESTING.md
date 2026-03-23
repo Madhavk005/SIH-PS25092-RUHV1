@@ -1,6 +1,6 @@
 # 🧪 Testing Guide for Mental Health Application
 
-This document outlines the testing strategy and setup for the Ruh V1 mental health application.
+This document outlines the testing strategy and setup for the Calmora mental health application.
 
 ## 📋 Overview
 

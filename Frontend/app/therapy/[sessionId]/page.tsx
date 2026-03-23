@@ -125,7 +125,21 @@ export default function TherapyPage() {
       // Update all state in one go
       setSessions((prev) => [newSession, ...prev]);
       setSessionId(newSessionId);
-      setMessages([]);
+      
+      try {
+        const history = await getChatHistory(newSessionId);
+        if (Array.isArray(history)) {
+          const formattedHistory = history.map((msg) => ({
+            ...msg,
+            timestamp: new Date(msg.timestamp),
+          }));
+          setMessages(formattedHistory);
+        } else {
+          setMessages([]);
+        }
+      } catch (err) {
+        setMessages([]);
+      }
 
       // Update URL without refresh
       window.history.pushState({}, "", `/therapy/${newSessionId}`);
@@ -144,25 +158,23 @@ export default function TherapyPage() {
       try {
         setIsLoading(true);
         if (!sessionId || sessionId === "new") {
-          console.log("Creating new chat session...");
           const newSessionId = await createChatSession();
-          console.log("New session created:", newSessionId);
           setSessionId(newSessionId);
           window.history.pushState({}, "", `/therapy/${newSessionId}`);
+          try {
+            const history = await getChatHistory(newSessionId);
+            if (Array.isArray(history)) {
+              setMessages(history.map((msg) => ({ ...msg, timestamp: new Date(msg.timestamp) })));
+            }
+          } catch (err) {
+            console.error("Error loading initial chat history:", err);
+          }
         } else {
-          console.log("Loading existing chat session:", sessionId);
           try {
             const history = await getChatHistory(sessionId);
-            console.log("Loaded chat history:", history);
             if (Array.isArray(history)) {
-              const formattedHistory = history.map((msg) => ({
-                ...msg,
-                timestamp: new Date(msg.timestamp),
-              }));
-              console.log("Formatted history:", formattedHistory);
-              setMessages(formattedHistory);
+              setMessages(history.map((msg) => ({ ...msg, timestamp: new Date(msg.timestamp) })));
             } else {
-              console.error("History is not an array:", history);
               setMessages([]);
             }
           } catch (historyError) {
@@ -216,114 +228,8 @@ export default function TherapyPage() {
     }
   }, [messages, isTyping]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    console.log("Form submitted");
-    const currentMessage = message.trim();
-    console.log("Current message:", currentMessage);
-    console.log("Session ID:", sessionId);
-    console.log("Is typing:", isTyping);
-    console.log("Is chat paused:", isChatPaused);
-
-    if (!currentMessage || isTyping || isChatPaused || !sessionId) {
-      console.log("Submission blocked:", {
-        noMessage: !currentMessage,
-        isTyping,
-        isChatPaused,
-        noSessionId: !sessionId,
-      });
-      return;
-    }
-
-    setMessage("");
-    setIsTyping(true);
-
-    try {
-      // Add user message
-      const userMessage: ChatMessage = {
-        role: "user",
-        content: currentMessage,
-        timestamp: new Date(),
-      };
-      setMessages((prev) => [...prev, userMessage]);
-
-      // Check for stress signals
-      const stressCheck = detectStressSignals(currentMessage);
-      if (stressCheck) {
-        setStressPrompt(stressCheck);
-        setIsTyping(false);
-        return;
-      }
-
-      console.log("Sending message to API...");
-      // Send message to API
-      const response = await sendChatMessage(sessionId, currentMessage);
-      console.log("Raw API response:", response);
-
-      // Parse the response if it's a string
-      const aiResponse =
-        typeof response === "string" ? JSON.parse(response) : response;
-      console.log("Parsed AI response:", aiResponse);
-
-      // Add AI response with metadata
-      const assistantMessage: ChatMessage = {
-        role: "assistant",
-        content:
-          aiResponse.response ||
-          aiResponse.message ||
-          "I'm here to support you. Could you tell me more about what's on your mind?",
-        timestamp: new Date(),
-        metadata: {
-          analysis: aiResponse.analysis || {
-            emotionalState: "neutral",
-            riskLevel: 0,
-            themes: [],
-            recommendedApproach: "supportive",
-            progressIndicators: [],
-          },
-          technique: aiResponse.metadata?.technique || "supportive",
-          goal: aiResponse.metadata?.currentGoal || "Provide support",
-          progress: aiResponse.metadata?.progress || {
-            emotionalState: "neutral",
-            riskLevel: 0,
-          },
-        },
-      };
-
-      console.log("Created assistant message:", assistantMessage);
-
-      // Add the message immediately
-      setMessages((prev) => [...prev, assistantMessage]);
-      setIsTyping(false);
-      scrollToBottom();
-    } catch (error) {
-      console.error("Error in chat:", error);
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          content:
-            "I apologize, but I'm having trouble connecting right now. Please try again in a moment.",
-          timestamp: new Date(),
-        },
-      ]);
-      setIsTyping(false);
-    }
-  };
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted || isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-      </div>
-    );
-  }
-
-  const detectStressSignals = (message: string): StressPrompt | null => {
+  // ── Stress signal detection — defined BEFORE handleSubmit to avoid TDZ ──
+  const detectStressSignals = (userMessage: string): StressPrompt | null => {
     const stressKeywords = [
       "stress",
       "anxiety",
@@ -376,18 +282,103 @@ export default function TherapyPage() {
     return null;
   };
 
+  const handleSubmit = async (e: React.FormEvent | Event, overrideMessage?: string) => {
+    e?.preventDefault?.();
+    const currentMessage = overrideMessage ? overrideMessage.trim() : message.trim();
+
+    if (!currentMessage || isTyping || isChatPaused || !sessionId) return;
+
+    setMessage("");
+    setIsTyping(true);
+
+    try {
+      // Add user message
+      const userMessage: ChatMessage = {
+        role: "user",
+        content: currentMessage,
+        timestamp: new Date(),
+      };
+      setMessages((prev) => [...prev, userMessage]);
+
+      // Check for stress signals
+      const stressCheck = detectStressSignals(currentMessage);
+      if (stressCheck) {
+        setStressPrompt(stressCheck);
+        setIsTyping(false);
+        return;
+      }
+
+      // Send message to API
+      const response = await sendChatMessage(sessionId, currentMessage);
+
+      // Parse the response if it's a string
+      const aiResponse =
+        typeof response === "string" ? JSON.parse(response) : response;
+
+      // Add AI response with metadata
+      const assistantMessage: ChatMessage = {
+        role: "assistant",
+        content:
+          aiResponse.response ||
+          aiResponse.message ||
+          "I'm here to support you. Could you tell me more about what's on your mind?",
+        timestamp: new Date(),
+        quickReplies: aiResponse.quickReplies || null,
+        metadata: {
+          analysis: aiResponse.analysis || {
+            emotionalState: "neutral",
+            riskLevel: 0,
+            themes: [],
+            recommendedApproach: "supportive",
+            progressIndicators: [],
+          },
+          technique: aiResponse.metadata?.technique || "supportive",
+          goal: aiResponse.metadata?.currentGoal || "Provide support",
+          progress: aiResponse.metadata?.progress || {
+            emotionalState: "neutral",
+            riskLevel: 0,
+          },
+        },
+      };
+
+      setMessages((prev) => [...prev, assistantMessage]);
+      setIsTyping(false);
+      scrollToBottom();
+    } catch (error) {
+      console.error("Error in chat:", error);
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          content:
+            "I apologize, but I'm having trouble connecting right now. Please try again in a moment.",
+          timestamp: new Date(),
+        },
+      ]);
+      setIsTyping(false);
+    }
+  };
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted || isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+      </div>
+    );
+  }
+
+  // Fix: pass text directly via overrideMessage — avoids stale React state closure
   const handleSuggestedQuestion = async (text: string) => {
     if (!sessionId) {
       const newSessionId = await createChatSession();
       setSessionId(newSessionId);
       router.push(`/therapy/${newSessionId}`);
     }
-
-    setMessage(text);
-    setTimeout(() => {
-      const event = new Event("submit") as unknown as React.FormEvent;
-      handleSubmit(event);
-    }, 0);
+    handleSubmit(new Event("submit") as unknown as React.FormEvent, text);
   };
 
   const handleCompleteSession = async () => {
@@ -511,7 +502,7 @@ export default function TherapyPage() {
         </div>
 
         {/* Main chat area */}
-        <div className="flex-1 flex flex-col overflow-hidden bg-white dark:bg-background rounded-lg border">
+        <div className="flex-1 flex flex-col overflow-hidden bg-background rounded-lg border">
           {/* Chat header */}
           <div className="p-4 border-b flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -633,6 +624,25 @@ export default function TherapyPage() {
                           <div className="prose prose-sm dark:prose-invert leading-relaxed">
                             <ReactMarkdown>{msg.content}</ReactMarkdown>
                           </div>
+                          {msg.quickReplies && msg.quickReplies.length > 0 && (
+                            <div className="flex flex-wrap gap-2 mt-4 pt-2 border-t border-border/50">
+                              {msg.quickReplies.map((qr) => (
+                                <Button
+                                  key={qr.value}
+                                  variant="outline"
+                                  size="sm"
+                                  disabled={isTyping || isChatPaused}
+                                  onClick={() => {
+                                    setMessage("");
+                                    handleSubmit(null as unknown as Event, qr.value);
+                                  }}
+                                  className="text-sm rounded-full border-primary/20 hover:bg-primary/10 transition-colors whitespace-normal text-left h-auto py-1.5 px-3"
+                                >
+                                  {qr.label}
+                                </Button>
+                              ))}
+                            </div>
+                          )}
                           {msg.metadata?.goal && (
                             <p className="text-xs text-muted-foreground mt-2">
                               Goal: {msg.metadata.goal}

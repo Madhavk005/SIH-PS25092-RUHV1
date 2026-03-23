@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import { motion, useAnimation } from "motion/react";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 
 interface ScratchToRevealProps {
   children: React.ReactNode;
@@ -46,6 +46,19 @@ export const ScratchToReveal: React.FC<ScratchToRevealProps> = ({
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
   }, [gradientColors]);
+
+  const startAnimation = useCallback(async () => {
+    await controls.start({
+      scale: [1, 1.5, 1],
+      rotate: [0, 10, -10, 10, -10, 0],
+      transition: { duration: 0.5 },
+    });
+
+    // Call onComplete after animation finishes
+    if (onComplete) {
+      onComplete();
+    }
+  }, [controls, onComplete]);
 
   useEffect(() => {
     const checkCompletion = () => {
@@ -130,19 +143,6 @@ export const ScratchToReveal: React.FC<ScratchToRevealProps> = ({
       ctx.fill();
     }
   };
-
-  const startAnimation = useCallback(async () => {
-    await controls.start({
-      scale: [1, 1.5, 1],
-      rotate: [0, 10, -10, 10, -10, 0],
-      transition: { duration: 0.5 },
-    });
-
-    // Call onComplete after animation finishes
-    if (onComplete) {
-      onComplete();
-    }
-  }, [controls, onComplete]);
 
 
 

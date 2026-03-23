@@ -5,8 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Loader2 } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
-import { useSession } from "@/lib/contexts/session-context";
+import { useUser } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
+import { trackMood } from "@/lib/api/mood";
+import { saveMoodData } from "@/lib/static-dashboard-data";
 
 interface MoodFormProps {
   onSuccess?: () => void;
@@ -16,7 +18,8 @@ export function MoodForm({ onSuccess }: MoodFormProps) {
   const [moodScore, setMoodScore] = useState(50);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
-  const { user, isAuthenticated, loading } = useSession();
+  const { user, isSignedIn: isAuthenticated, isLoaded } = useUser();
+  const loading = !isLoaded;
   const router = useRouter();
 
   const emotions = [
@@ -47,30 +50,17 @@ export function MoodForm({ onSuccess }: MoodFormProps) {
 
     try {
       setIsLoading(true);
-      const token = localStorage.getItem("token");
-      console.log(
-        "MoodForm: Token from localStorage:",
-        token ? "exists" : "not found"
-      );
+      console.log("MoodForm: Calling trackMood API...");
 
-      const response = await fetch("/api/mood", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ score: moodScore }),
+      const data = await trackMood({ score: moodScore });
+
+      // Update mock data for dashboard realtime update
+      await saveMoodData({
+        userId: user?.id || "default-user",
+        mood: moodScore,
+        note: "",
       });
 
-      console.log("MoodForm: Response status:", response.status);
-
-      if (!response.ok) {
-        const error = await response.json();
-        console.error("MoodForm: Error response:", error);
-        throw new Error(error.error || "Failed to track mood");
-      }
-
-      const data = await response.json();
       console.log("MoodForm: Success response:", data);
 
       toast({
